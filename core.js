@@ -42,6 +42,7 @@ function remember(p, word, ok) {
   w.box = ok ? Math.min(5, w.box + 1) : 0;
   if (!ok) w.miss++;
   w.due = dayKey(GAPS[w.box]);
+  w.t = Date.now();
   p.words[word] = w;
 }
 const today = (p) => (p.daily.day === dayKey() ? p.daily : (p.daily = { day: dayKey(), xp: 0, lessons: 0, right: 0, paid: false }));

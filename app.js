@@ -32,10 +32,11 @@ const dueWords = () => allWords().filter((w) => P.words[w.en] && P.words[w.en].d
 const mistakes = () => allWords().filter((w) => P.words[w.en]?.miss && P.words[w.en].box < 3);
 const learned = () => allWords().filter((w) => P.words[w.en]);
 
-const NAV = [['home', '🏠', 'Главная'], ['dict', '📘', 'Словарь'], ['train', '🏋️', 'Тренировки'], ['awards', '🏆', 'Награды'], ['me', '👤', 'Профиль']];
+const NAV = [['home', '🏠', 'Главная'], ['dict', '📘', 'Словарь'], ['train', '🏋️', 'Тренировки'], ['rank', '📊', 'Рейтинг'], ['awards', '🏆', 'Награды'], ['me', '👤', 'Профиль']];
 function page(id, html) {
+  if (!me) { root.innerHTML = `<main><a class="linkbtn" href="#/home">‹ Назад</a>${html}</main>`; return; }
   root.innerHTML = `<header><a href="#/home" class="brand">🦉 <span>Изучаем английский вместе с Алексом</span></a>
-    <div class="stats"><span title="Дней подряд">🔥 ${streakNow(P)}</span><span title="Опыт">⚡ ${P.xp}</span></div></header>
+    <div class="stats">${Cloud.chip()}<span title="Дней подряд">🔥 ${streakNow(P)}</span><span title="Опыт">⚡ ${P.xp}</span></div></header>
     <main>${html}</main><nav>${NAV.map(([h, i, t]) => `<a href="#/${h}" class="${h === id ? 'on' : ''}"><b>${i}</b>${t}</a>`).join('')}</nav>`;
 }
 
@@ -80,16 +81,17 @@ const VIEWS = {
   awards() {
     page('awards', `<h1>Достижения · ${P.awards.length}/${AWARDS.length}</h1><div class="awards">${AWARDS.map(([id, i, t, d]) => `<div class="card ${P.awards.includes(id) ? '' : 'off'}"><i>${i}</i><b>${t}</b><small>${d}</small></div>`).join('')}</div>`);
   },
+  rank() { return Cloud.view(page); },
   async me() {
-    const board = await Promise.all(users.map(async (u) => { const d = u.id === me.id ? P : Object.assign(blank(), await Store.load(u.id)); return { u, week: d.weeks[weekKey()] || 0, xp: d.xp }; }));
+    const board = await Promise.all(users.filter((u) => !u.cloud).map(async (u) => { const d = u.id === me.id ? P : Object.assign(blank(), await Store.load(u.id)); return { u, week: d.weeks[weekKey()] || 0, xp: d.xp }; }));
     if (location.hash !== '#/me') return;
     const total = P.right + P.wrong, voices = Speech.voices();
     page('me', `<h1>${esc(me.name)}</h1>
       <section class="card stat"><div><b>${P.right}</b><small>верно</small></div><div><b>${P.wrong}</b><small>ошибок</small></div><div><b>${total ? Math.round((100 * P.right) / total) : 0}%</b><small>точность</small></div><div><b>${percent()}%</b><small>освоено</small></div></section>
-      <section class="card"><h2>${Store.shared ? 'Семейный рейтинг' : 'Рейтинг на этом устройстве'} · неделя</h2>
+      ${Cloud.user ? '<a class="card" href="#/rank">📊 Общий семейный рейтинг</a>' : `<section class="card"><h2>${Store.shared ? 'Семейный рейтинг' : 'Рейтинг на этом устройстве'} · неделя</h2>
         ${board.sort((a, b) => b.week - a.week).map((r, i) => `<button type="button" class="rank ${r.u.id === me.id ? 'on' : ''}" data-u="${r.u.id}"><b>${i + 1}</b><span>${esc(r.u.name)}</span><small>${r.week} XP · всего ${r.xp}</small></button>`).join('')}
         <form id="add"><input name="n" required maxlength="30" placeholder="Имя нового ученика" aria-label="Имя нового ученика"><button class="btn">Добавить</button></form>
-        <p class="note">Нажмите на имя, чтобы переключиться. Данные хранятся только на этом устройстве и не синхронизируются.</p></section>
+        <p class="note">Нажмите на имя, чтобы переключиться. Данные хранятся только на этом устройстве и не синхронизируются.</p></section>`}
       <section class="card"><h2>Настройки</h2><label class="check"><input type="checkbox" id="sound" ${P.settings.sound ? 'checked' : ''}> Звуковые эффекты</label>
         ${Speech.canSpeak ? `<label>Английский голос<select id="voice"><option value="">По умолчанию</option>${voices.map((v) => `<option value="${esc(v.voiceURI)}" ${v.voiceURI === P.settings.voice ? 'selected' : ''}>${esc(v.name)} (${v.lang})</option>`).join('')}</select></label><button type="button" class="btn ghost" id="test">Проверить голос</button>` : '<p class="note">Озвучка в этом браузере недоступна.</p>'}</section>`);
     root.querySelectorAll('[data-u]').forEach((b) => (b.onclick = async () => { await selectUser(b.dataset.u); go('#/home'); }));
@@ -149,6 +151,7 @@ function complete() {
   session = null; // защита от повторного начисления
   const r = finish(P, s);
   save();
+  Cloud.submit(s.lessonId, s.right, s.wrong);
   result(r, s.right, s.wrong);
 }
 
@@ -157,8 +160,8 @@ function route() {
   session = null;
   if (window.speechSynthesis) speechSynthesis.cancel();
   window.scrollTo(0, 0);
-  if (!me) {
-    root.innerHTML = `<div class="welcome"><div class="burst">🦉</div><h1>Изучаем английский вместе с Алексом</h1><p>Как вас зовут?</p><form><input name="n" required maxlength="30" autocomplete="given-name" aria-label="Ваше имя"><button class="btn">Начать учиться</button></form></div>`;
+  if (!me && view !== 'rank') {
+    root.innerHTML = `<div class="welcome"><div class="burst">🦉</div><h1>Изучаем английский вместе с Алексом</h1><p>Как вас зовут?</p><form><input name="n" required maxlength="30" autocomplete="given-name" aria-label="Ваше имя"><button class="btn">Начать учиться</button></form><a class="linkbtn" href="#/rank">Войти семейным аккаунтом</a></div>`;
     $('form').onsubmit = async (e) => { e.preventDefault(); const n = e.target.elements.n.value; if (n.trim()) { await addUser(n); go('#/home'); } };
     return;
   }
@@ -180,6 +183,7 @@ function route() {
       res.words.forEach(([w, ok]) => remember(P, w, ok));
       const r = finish(P, res);
       save();
+      Cloud.submit(null, res.right, res.wrong);
       result(r, res.right, res.wrong);
     });
   }
@@ -193,5 +197,6 @@ function route() {
   window.addEventListener('hashchange', route);
   if (Speech.canSpeak) speechSynthesis.onvoiceschanged = () => { if (me && location.hash === '#/me') route(); };
   route();
+  Cloud.init().catch(() => {});
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
