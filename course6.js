@@ -1,0 +1,12 @@
+(() => { const L = ALEX.lesson;
+ALEX.addCourse({ id: 'c6', title: 'Разговорный английский', level: 'B1', color: '#12a594', sections: [
+  { title: 'Каждый день', lessons: [
+    L('c6-daily', '☕', 'Повседневные разговоры', 'weather=погода; weekend=выходные; plans=планы; actually=на самом деле; of course=конечно; enjoy=наслаждаться', 'What are your plans for the weekend=Какие у тебя планы на выходные; The weather is lovely today=Сегодня прекрасная погода; Enjoy your meal=Приятного аппетита', { dialog: [['Long time no see! How have you been?', 'Pretty good, thanks. And you?', ['I have been a long time.', 'No, I do not see.']]] }),
+    L('c6-phone', '📞', 'Общение по телефону', 'call back=перезвонить; message=сообщение; available=доступен/свободен; hold on=подождите; number=номер; signal=сигнал', 'Can I call you back=Можно я тебе перезвоню; Please leave a message=Пожалуйста, оставьте сообщение; The signal is very weak=Сигнал очень слабый', { dialog: [['Hello, may I speak to Anna?', 'Hold on, please. I will get her.', ['I am speaking Anna.', 'She is a number.']]] }) ] },
+  { title: 'Дела и дороги', lessons: [
+    L('c6-work', '💼', 'Работа', 'meeting=встреча/собрание; deadline=срок; colleague=коллега; salary=зарплата; experience=опыт; schedule=расписание', 'I have a meeting at ten=У меня встреча в десять; She has a lot of experience=У неё большой опыт; We must meet the deadline=Мы должны уложиться в срок'),
+    L('c6-trip', '🧳', 'В поездке', 'luggage=багаж; delay=задержка; booking=бронь; platform=платформа; customs=таможня; directions=указания пути', 'I have a booking for two nights=У меня бронь на две ночи; Could you give me directions=Не могли бы вы подсказать дорогу; Our flight has a delay=Наш рейс задерживается') ] },
+  { title: 'Истории и мнения', lessons: [
+    L('c6-events', '📰', 'Описание событий', 'suddenly=внезапно; finally=наконец; happen=случаться; during=во время; after=после; before=до/перед', 'Suddenly the lights went out=Вдруг погас свет; What happened yesterday=Что случилось вчера; We finally got home=Мы наконец добрались домой'),
+    L('c6-opinion', '🗣️', 'Своё мнение', 'think=думать; agree=соглашаться; believe=верить; opinion=мнение; prefer=предпочитать; perhaps=возможно', 'In my opinion it is true=По-моему, это правда; I completely agree with you=Я полностью с тобой согласен; I prefer tea to coffee=Я предпочитаю чай, а не кофе', { qa: [['What do you think about this film?', 'I think it is very interesting']] }) ] }
+] }); })();
