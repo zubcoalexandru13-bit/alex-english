@@ -94,3 +94,41 @@ input:focus{outline:none;border-color:var(--g)}
 .spinner{width:36px;height:36px;margin:30px auto;border:4px solid var(--line);border-top-color:var(--g);border-radius:50%;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .toast{position:fixed;left:16px;right:16px;bottom:90px;z-index:9;max-width:420px;margin:auto;background:var(--gd);color:#fff;text-align:center;border-radius:14px;padding:12px;animation:rise .25s ease}
+
+/* ===== редизайн: тёмная тема в стиле «НАШ КРУГ». Только внешний вид ===== */
+:root{--g:#7389f5;--gd:#a9b8ff;--bg:#0f1115;--card:#1a1e27;--line:#94a3c429;--text:#e6e8f0;--muted:#949bb0;--teal:#63c5bc;--grad:linear-gradient(135deg,#6f86f7,#9d8cec)}
+html{color-scheme:dark;background:var(--bg)}
+body{background:radial-gradient(900px 500px at 90% -10%,#7389f524,transparent 70%),radial-gradient(700px 500px at -10% 45%,#63c5bc14,transparent 70%),var(--bg);min-height:100vh}
+header{background:#0f1115d9;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+nav{background:#14171ef2}
+nav a.on{background:linear-gradient(135deg,#7389f530,#63c5bc1a);color:var(--gd)}
+.card,.course{background:linear-gradient(165deg,#1d212b,#161920);box-shadow:0 10px 28px #00000047,inset 0 1px 0 #ffffff0a}
+.course{border-top:3px solid var(--c)}
+.hero{background:linear-gradient(135deg,#3c4c98,#4d3f86 60%,#2b6d70);border:1px solid #a9b8ff33;box-shadow:0 12px 30px #0000004d}
+.hero .bar i{background:#8ee0d6}
+.btn{background:var(--grad);color:#0d1020;box-shadow:0 4px 0 #3f4a93}
+.btn:active{box-shadow:0 1px 0 #3f4a93}
+.btn.light{background:#e8ebff;color:#2b3470;box-shadow:0 4px 0 #0004}
+.btn.ghost{background:#94a3c417;color:var(--gd);box-shadow:none}
+.bar{background:#ffffff17}
+.bar i{background:linear-gradient(90deg,#7389f5,#63c5bc)}
+.quick a,.quick button,.option,.tile,.word{background:#1c202a;border-color:#94a3c430;color:var(--text)}
+.quick button.on{background:var(--grad);border-color:transparent;color:#0d1020}
+input:not([type=checkbox]),select{background:#12151b}
+.say{background:#7389f52b}
+.rank.on{background:#7389f524}
+.node{background:color-mix(in srgb,var(--c) 20%,#161920);border-color:color-mix(in srgb,var(--c) 70%,#161920)}
+.node.locked{background:#171a21;border-color:#2b303b;color:#6d7386}
+.lesson{background:radial-gradient(700px 500px at 100% 0,#7389f51f,transparent 70%),#0f1115}
+.option.ok{border-color:#63c5bc;background:#16393a}
+.option.no{border-color:#e0737d;background:#3f2029}
+.option.sel{border-color:#7389f5;background:#262e55}
+.feedback.good{background:#14302f;color:#a5e6dc}
+.feedback.bad{background:#371c23;color:#ffb9c0}
+.xp{color:var(--gd)}
+.ava{background:var(--grad);color:#0d1020}
+.top1{background:linear-gradient(135deg,#3a3219,#22201c);border-color:#d8b85a88}
+.top2{background:linear-gradient(135deg,#2c323d,#1b1e26);border-color:#c5cbdb66}
+.top3{background:linear-gradient(135deg,#382920,#201c1c);border-color:#c98d6277}
+.card.err{background:#371c23;color:#ffb9c0}
+.toast{background:#2a3050;color:var(--text);border:1px solid #a9b8ff40}
